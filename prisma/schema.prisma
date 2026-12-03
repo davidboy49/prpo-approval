@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// People who sign in to the approval app.
+model User {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  name          String
+  passwordHash  String
+  role          String   @default("APPROVER") // ADMIN | APPROVER
+  /// SAP user code sent as approvalID in ApprovalAnswer
+  sapUserCode   String?
+  /// approverID as returned by PRApproveline / POApproveline
+  sapApproverId Int?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  answers       Answer[]
+  audit         AuditLog[]
+}
+
+/// A PR or PO draft copied from SAP through the Anajak API.
+model Document {
+  draftKey       Int       @id
+  type           String // PR | PO
+  docNum         String?
+  draftDocNum    Int?
+  officialDocNum String?
+  docType        String? // I item | S service
+  canceled       Boolean   @default(false)
+  docDate        DateTime?
+  reqDate        DateTime?
+  requester      String?
+  ownerName      String?
+  departmentName String?
+  purposeName    String?
+  cardCode       String?
+  cardName       String?
+  bplName        String?
+  mainProject    String?
+  comments       String?
+  docTotal       Float     @default(0)
+  vatSum         Float     @default(0)
+  /// raw header from the API
+  header         Json
+  /// raw lines from PRline / PODetial
+  lines          Json      @default("[]")
+  wddCode        Int?
+  wtmCode        Int?
+  /// W pending | Y approved | N rejected (from the approval header)
+  approvalStatus String    @default("W")
+  remarks        String?
+  submittedAt    DateTime?
+  /// [{stepCode, sortId, approvers:[{approverId, name, status, updateDate}]}]
+  steps          Json      @default("[]")
+  syncedAt       DateTime  @default(now())
+  answers        Answer[]
+
+  @@index([approvalStatus])
+}
+
+/// One approve or reject made in this app, and what happened when it was sent to SAP.
+model Answer {
+  id          String    @id @default(cuid())
+  draftKey    Int
+  document    Document  @relation(fields: [draftKey], references: [draftKey])
+  stepCode    Int
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  sapUserCode String
+  answer      String // Approve | Reject
+  remark      String    @default("")
+  answerDate  String
+  /// SENT | FAILED | CONFLICT
+  status      String
+  error       String?
+  response    Json?
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+
+  @@index([draftKey])
+  @@index([status])
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  at       DateTime @default(now())
+  userId   String?
+  user     User?    @relation(fields: [userId], references: [id])
+  action   String
+  draftKey Int?
+  docNum   String?
+  detail   String?
+  ip       String?
+
+  @@index([at])
+}
+
+model SyncRun {
+  id         String    @id @default(cuid())
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  ok         Boolean   @default(false)
+  documents  Int       @default(0)
+  error      String?
+}
+
+/// Built-in mock of SAP Business One drafts, served at /mock-anajak/Api/*.
+/// Not used when ANAJAK_BASE_URL points at the real API.
+model MockDraft {
+  draftKey   Int  @id
+  type       String // PR | PO
+  header     Json
+  lines      Json
+  apprHeader Json
+  apprLines  Json
+}
