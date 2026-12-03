@@ -1,0 +1,55 @@
+# Prototype stack: PostgreSQL + app + sync worker (+ optional Caddy for HTTPS).
+#   cp .env.example .env   # then set SESSION_SECRET and POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   docker compose run --rm setup      # creates tables and loads demo data (wipes app data)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: prpo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prpo}
+      POSTGRES_DB: prpo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U prpo']
+      interval: 5s
+      retries: 10
+
+  app:
+    build: { context: ., target: runner }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment: &appenv
+      DATABASE_URL: postgresql://prpo:${POSTGRES_PASSWORD:-prpo}@db:5432/prpo
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ANAJAK_BASE_URL: ${ANAJAK_BASE_URL:-http://localhost:3000/mock-anajak}
+      ANAJAK_USERNAME: ${ANAJAK_USERNAME:-anajak}
+      ANAJAK_PASSWORD: ${ANAJAK_PASSWORD:-anajak}
+      MOCK_ANAJAK_USERNAME: ${MOCK_ANAJAK_USERNAME:-anajak}
+      MOCK_ANAJAK_PASSWORD: ${MOCK_ANAJAK_PASSWORD:-anajak}
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-2}
+    ports:
+      - '3000:3000'
+
+  worker:
+    build: { context: ., target: builder }
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      <<: *appenv
+      APP_INTERNAL_URL: http://app:3000
+    command: ['npx', 'tsx', 'scripts/worker.ts']
+
+  # One-off: docker compose run --rm setup
+  setup:
+    build: { context: ., target: builder }
+    depends_on: { db: { condition: service_healthy } }
+    environment: *appenv
+    command: ['sh', '-c', 'npx prisma db push && npx tsx prisma/seed.ts']
+    profiles: [setup]
+
+volumes:
+  pgdata:
