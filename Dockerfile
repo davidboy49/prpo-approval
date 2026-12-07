@@ -6,7 +6,8 @@ RUN npm ci
 
 FROM deps AS builder
 COPY . .
-RUN npx prisma generate && npx next build
+# prisma.config.ts needs DATABASE_URL even though the build never connects; real values come at runtime.
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npx prisma generate && DATABASE_URL=postgresql://build:build@localhost:5432/build npx next build
 # This stage also runs one-off tasks (db push, seed) and the sync worker.
 
 FROM node:22-bookworm-slim AS runner
