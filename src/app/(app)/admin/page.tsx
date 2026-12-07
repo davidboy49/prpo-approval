@@ -21,7 +21,7 @@ export default async function AdminPage() {
   const usingMock = (process.env.ANAJAK_BASE_URL ?? '').includes('/mock-anajak') || !process.env.ANAJAK_BASE_URL
 
   return (
-    <div className="grid gap-4">
+    <div className="mx-auto grid max-w-[1500px] gap-4 px-4 py-6 md:px-8">
       <Card className="p-0">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4">
           <div>

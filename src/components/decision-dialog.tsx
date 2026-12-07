@@ -31,7 +31,11 @@ export function DecisionDialog({ docs, answer, onClose }: { docs: D[]; answer: '
     setError('')
     start(async () => {
       try {
-        const r = await decideAction({ draftKeys: docs.map((d) => d.draftKey), answer, remark: fullRemark.slice(0, 254) })
+        const r = await decideAction({
+          draftKeys: docs.map((d) => d.draftKey),
+          answer,
+          remark: fullRemark.slice(0, 254),
+        })
         // Refresh only when the dialog closes: refreshing now could unmount this dialog
         // (the document stops waiting for you) before you read the result.
         setResults(r)
@@ -42,14 +46,16 @@ export function DecisionDialog({ docs, answer, onClose }: { docs: D[]; answer: '
   }
 
   return (
-    <dialog ref={ref} onClose={() => {
+    <dialog
+      ref={ref}
+      onClose={() => {
         if (results) router.refresh()
         onClose(!!results)
-      }} className="m-auto w-[min(560px,calc(100vw-32px))] rounded-xl bg-card p-0 text-foreground shadow-2xl">
+      }}
+      className="m-auto w-[min(560px,calc(100vw-32px))] rounded-xl bg-card p-0 text-foreground shadow-2xl"
+    >
       <div className="grid gap-4 p-5">
-        <h2 className="text-lg font-semibold">
-          {results ? 'Result' : `${reject ? 'Reject' : 'Approve'} ${docs.length > 1 ? `${docs.length} documents` : docs[0].docNum}`}
-        </h2>
+        <h2 className="text-lg font-semibold">{results ? 'Result' : `${reject ? 'Reject' : 'Approve'} ${docs.length > 1 ? `${docs.length} documents` : docs[0].docNum}`}</h2>
         {results ? (
           <ul className="grid gap-2 text-sm">
             {results.map((r) => (
@@ -99,7 +105,11 @@ export function DecisionDialog({ docs, answer, onClose }: { docs: D[]; answer: '
             <p className="text-xs text-muted-foreground">The app re-checks SAP first. If someone already answered, nothing is sent.</p>
           </>
         )}
-        {error && <p className="text-sm text-bad" role="alert">{error}</p>}
+        {error && (
+          <p className="text-sm text-bad" role="alert">
+            {error}
+          </p>
+        )}
         <div className="flex flex-wrap justify-end gap-2">
           {results ? (
             <Button onClick={() => ref.current?.close()}>Done</Button>

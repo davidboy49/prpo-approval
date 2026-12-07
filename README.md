@@ -53,6 +53,13 @@ Put Caddy or another reverse proxy with HTTPS in front, and set `COOKIE_SECURE=t
 
 Set `ANAJAK_BASE_URL`, `ANAJAK_USERNAME` and `ANAJAK_PASSWORD`. Then link every app user to their **SAP user code** and **approver ID** under **Admin**. The **Mock SAP** panel is hidden once the URL no longer points at `/mock-anajak`.
 
+## Screens
+
+The look follows the HE Portal: white header with the navy logo, a collapsible icon sidebar (bottom tabs on phones), and a dashboard with three cards (Requires Action, Answered by You, Needed Within 3 Days), category chips and document tiles.
+
+- `/` dashboard. `/inbox` is the list plus reading pane: `?box=outbox|all`, `?cat=PR|PO|b:<branch>`, `?q=` search, `?due=1`, `?d=<draftKey>` opens a document, `?tab=overview|lines|workflow|history` picks its tab.
+- `/log` activity, `/admin` users and mock controls, `/account` password.
+
 ## How it works
 
 ```mermaid

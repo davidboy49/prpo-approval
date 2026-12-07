@@ -14,5 +14,5 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Everything except the login page, the mock SAP API, health check and static files
-  matcher: ['/((?!login|mock-anajak|api/health|api/sync|_next|favicon.ico|logo-light.svg).*)'],
+  matcher: ['/((?!login|mock-anajak|api/health|api/sync|_next|favicon.ico|logo-light.svg|logo-dark.svg).*)'],
 }

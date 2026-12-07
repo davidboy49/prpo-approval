@@ -64,7 +64,7 @@ export async function decideAction(input: z.infer<typeof decideSchema>): Promise
   const out: DecideResult[] = []
   // One POST per document, so one failure doesn't hide the others' results.
   for (const k of draftKeys) out.push(await decide(me, k, answer, remark))
-  revalidatePath('/')
+  revalidatePath('/', 'layout')
   return out
 }
 

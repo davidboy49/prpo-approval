@@ -15,6 +15,7 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
     prisma.auditLog.count({ where }),
   ])
   return (
+    <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8">
     <Card className="p-0">
       <div className="flex flex-wrap items-baseline justify-between gap-2 p-4">
         <h1 className="text-lg font-semibold">Activity</h1>
@@ -37,7 +38,7 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
               <Td className="tabular pl-4 whitespace-nowrap text-muted-foreground">{fmtDateTime(r.at)}</Td>
               <Td className="whitespace-nowrap">{r.user?.name ?? 'System'}</Td>
               <Td className="whitespace-nowrap">{r.action}</Td>
-              <Td className="font-mono text-xs whitespace-nowrap">{r.draftKey ? <Link className="text-accent-foreground hover:underline" href={`/?tab=all&d=${r.draftKey}`}>{r.docNum ?? r.draftKey}</Link> : ''}</Td>
+              <Td className="font-mono text-xs whitespace-nowrap">{r.draftKey ? <Link className="text-accent-foreground hover:underline" href={`/inbox?box=all&d=${r.draftKey}`}>{r.docNum ?? r.draftKey}</Link> : ''}</Td>
               <Td className="max-w-md text-muted-foreground">{r.detail}</Td>
               <Td className="font-mono text-xs text-muted-foreground">{r.ip}</Td>
             </tr>
@@ -50,5 +51,6 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
         {page * take < total ? <Link href={`/log?page=${page + 1}`} className="text-accent-foreground">Older ›</Link> : <span />}
       </div>
     </Card>
+    </div>
   )
 }
