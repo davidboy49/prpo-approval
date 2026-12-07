@@ -1,0 +1,14 @@
+# Extra settings for a server that already runs the Fuel Allowance app and its Caddy.
+# Caddy from that stack serves HTTPS and forwards to this app over Fuel's Docker network.
+# Turn it on by adding to .env:  COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml
+services:
+  app:
+    networks:
+      default: {}
+      fuel:
+        aliases: [prpo-app]
+
+networks:
+  fuel:
+    external: true
+    name: ${FUEL_NETWORK:-fuel-allowance_default}

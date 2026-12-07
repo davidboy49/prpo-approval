@@ -41,6 +41,8 @@ Things to try:
 
 ## Docker
 
+To host it on the VPS next to Fuel Allowance, see `DEPLOY-VPS.md`.
+
 ```bash
 cp .env.example .env               # set SESSION_SECRET (32+ chars) and POSTGRES_PASSWORD
 docker compose up -d --build       # db, app, worker
